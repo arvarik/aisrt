@@ -2,12 +2,12 @@
 
 # CUDA 12.9 with cuDNN 9. CTranslate2 4.5 and later link against cuDNN 9, so an
 # older cuDNN 8 image loads the model and then fails at inference time.
-ARG CUDA_IMAGE=nvidia/cuda:12.9.1-cudnn-runtime-ubuntu24.04
+# Both stages pin the multi-arch base image digest; Dependabot bumps it weekly.
 
 # --------------------------------------------------------------------------
 # Builder: resolve dependencies and install the application into a virtualenv.
 # --------------------------------------------------------------------------
-FROM ${CUDA_IMAGE} AS builder
+FROM nvidia/cuda:12.9.1-cudnn-runtime-ubuntu24.04@sha256:d02c4310b6d57ca0b16cd80298bdb33a74187baafe2eccd8a6a16180ddc90802 AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -20,7 +20,7 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/astral-sh/uv:0.12.3 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb /uv /uvx /bin/
 
 WORKDIR /app
 
@@ -41,7 +41,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --------------------------------------------------------------------------
 # Runtime: the CUDA runtime, FFmpeg, and the finished virtualenv.
 # --------------------------------------------------------------------------
-FROM ${CUDA_IMAGE} AS runtime
+FROM nvidia/cuda:12.9.1-cudnn-runtime-ubuntu24.04@sha256:d02c4310b6d57ca0b16cd80298bdb33a74187baafe2eccd8a6a16180ddc90802 AS runtime
 
 LABEL org.opencontainers.image.title="aisrt" \
       org.opencontainers.image.description="Hardware-aware pipeline for broadcast-quality subtitles" \
@@ -53,9 +53,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PATH="/app/.venv/bin:$PATH" \
     XDG_CONFIG_HOME=/config
 
-# python3 for the interpreter, ffmpeg for decoding, tini for signal forwarding
-# and zombie reaping at PID 1.
+# Install Ubuntu security updates not yet included in the pinned base digest,
+# then python3 for the interpreter, ffmpeg for decoding, and tini for signal
+# forwarding and zombie reaping at PID 1.
 RUN apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends python3 ffmpeg tini && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
