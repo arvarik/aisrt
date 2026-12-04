@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
-# CUDA 12.9 with cuDNN 9. CTranslate2 4.5 and later link against cuDNN 9, so an
+# CUDA 13.5 with cuDNN 9. CTranslate2 4.5 and later link against cuDNN 9, so an
 # older cuDNN 8 image loads the model and then fails at inference time.
 # Both stages pin the multi-arch base image digest; Dependabot bumps it weekly.
 
 # --------------------------------------------------------------------------
 # Builder: resolve dependencies and install the application into a virtualenv.
 # --------------------------------------------------------------------------
-FROM nvidia/cuda:12.9.1-cudnn-runtime-ubuntu24.04@sha256:d02c4310b6d57ca0b16cd80298bdb33a74187baafe2eccd8a6a16180ddc90802 AS builder
+FROM nvidia/cuda:13.5.0-cudnn-runtime-ubuntu24.04@sha256:0490edd1b0d88388497dfbe3762d0deab0ded3baf4828616636c17cbd44723e3 AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -41,7 +41,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --------------------------------------------------------------------------
 # Runtime: the CUDA runtime, FFmpeg, and the finished virtualenv.
 # --------------------------------------------------------------------------
-FROM nvidia/cuda:12.9.1-cudnn-runtime-ubuntu24.04@sha256:d02c4310b6d57ca0b16cd80298bdb33a74187baafe2eccd8a6a16180ddc90802 AS runtime
+FROM nvidia/cuda:13.5.0-cudnn-runtime-ubuntu24.04@sha256:0490edd1b0d88388497dfbe3762d0deab0ded3baf4828616636c17cbd44723e3 AS runtime
 
 LABEL org.opencontainers.image.title="aisrt" \
       org.opencontainers.image.description="Hardware-aware pipeline for broadcast-quality subtitles" \
