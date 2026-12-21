@@ -7,7 +7,7 @@
 # --------------------------------------------------------------------------
 # Builder: resolve dependencies and install the application into a virtualenv.
 # --------------------------------------------------------------------------
-FROM nvidia/cuda:13.5.0-cudnn-runtime-ubuntu24.04@sha256:0490edd1b0d88388497dfbe3762d0deab0ded3baf4828616636c17cbd44723e3 AS builder
+FROM nvidia/cuda:13.5.1-cudnn-runtime-ubuntu24.04@sha256:a655819abc3a2bc27eeecc98cab0afb8f0bcca70bdf4a2fdad47d91430d740dc AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -41,7 +41,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --------------------------------------------------------------------------
 # Runtime: the CUDA runtime, FFmpeg, and the finished virtualenv.
 # --------------------------------------------------------------------------
-FROM nvidia/cuda:13.5.0-cudnn-runtime-ubuntu24.04@sha256:0490edd1b0d88388497dfbe3762d0deab0ded3baf4828616636c17cbd44723e3 AS runtime
+FROM nvidia/cuda:13.5.1-cudnn-runtime-ubuntu24.04@sha256:a655819abc3a2bc27eeecc98cab0afb8f0bcca70bdf4a2fdad47d91430d740dc AS runtime
 
 LABEL org.opencontainers.image.title="aisrt" \
       org.opencontainers.image.description="Hardware-aware pipeline for broadcast-quality subtitles" \
